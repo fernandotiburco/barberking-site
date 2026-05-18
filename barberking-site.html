@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BarberKing | Barbearia Premium</title>
+  <meta name="description" content="Barbearia premium com agendamento online. Cortes, barba e tratamentos com os melhores profissionais.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C96A;
+      --gold-dark: #8B6914;
+      --black: #0A0A0A;
+      --dark: #111111;
+      --dark2: #1A1A1A;
+      --dark3: #242424;
+      --gray: #888;
+      --white: #F5F0E8;
+      --cream: #FAF7F0;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--gold);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, opacity 0.3s;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring {
+      width: 40px; height: 40px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.08s ease;
+      opacity: 0.5;
+    }
+    a, button { cursor: none; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 24px 60px;
+      transition: all 0.4s ease;
+    }
+    nav.scrolled {
+      background: rgba(10,10,10,0.95);
+      backdrop-filter: blur(20px);
+      padding: 16px 60px;
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 24px;
+      color: var(--gold);
+      text-decoration: none;
+      letter-spacing: 2px;
+    }
+    .nav-links { display: flex; gap: 40px; list-style: none; }
+    .nav-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.7;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px; background: var(--gold);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+    .nav-links a:hover { opacity: 1; }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-cta {
+      background: var(--gold); color: var(--black);
+      border: none; padding: 12px 28px;
+      font-family: var(--font-body); font-size: 12px;
+      font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; transition: all 0.3s;
+    }
+    .nav-cta:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      position: relative;
+      overflow: hidden;
+      padding: 0 60px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: 
+        radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.08) 0%, transparent 60%),
+        linear-gradient(135deg, #0A0A0A 0%, #111111 100%);
+    }
+    .hero-lines {
+      position: absolute; inset: 0;
+      background-image: 
+        repeating-linear-gradient(90deg, rgba(201,168,76,0.03) 0px, rgba(201,168,76,0.03) 1px, transparent 1px, transparent 80px);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 700px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      border: 1px solid rgba(201,168,76,0.4);
+      padding: 8px 20px; margin-bottom: 40px;
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--gold); opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+    .hero-badge::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--gold); border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(60px, 8vw, 110px);
+      font-weight: 900;
+      line-height: 0.95;
+      margin-bottom: 30px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+    .hero-title span { color: var(--gold); display: block; }
+    .hero-sub {
+      font-size: 16px; line-height: 1.7;
+      color: var(--gray); max-width: 460px;
+      margin-bottom: 50px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.6s forwards;
+    }
+    .hero-actions {
+      display: flex; gap: 20px; align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.8s forwards;
+    }
+    .btn-primary {
+      background: var(--gold); color: var(--black);
+      border: none; padding: 18px 40px;
+      font-family: var(--font-body); font-size: 13px;
+      font-weight: 500; letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; transition: all 0.3s;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 20px 40px rgba(201,168,76,0.3); }
+    .btn-ghost {
+      border: 1px solid rgba(255,255,255,0.2); color: var(--white);
+      padding: 18px 40px; font-size: 13px;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; transition: all 0.3s;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-visual {
+      position: absolute; right: 0; top: 0; bottom: 0;
+      width: 45%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-circle {
+      width: 500px; height: 500px;
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 50%;
+      position: absolute;
+      animation: rotate 30s linear infinite;
+    }
+    .hero-circle:nth-child(2) { width: 380px; height: 380px; border-color: rgba(201,168,76,0.1); animation-duration: 20s; animation-direction: reverse; }
+    .hero-circle:nth-child(3) { width: 260px; height: 260px; border-color: rgba(201,168,76,0.2); animation-duration: 15s; }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    .hero-scissors {
+      font-size: 80px; position: relative; z-index: 2;
+      filter: drop-shadow(0 0 40px rgba(201,168,76,0.3));
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-15px)} }
+    .hero-stats {
+      display: flex; gap: 60px;
+      margin-top: 60px;
+      padding-top: 60px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      opacity: 0;
+      animation: fadeUp 0.8s ease 1s forwards;
+    }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 42px; font-weight: 700;
+      color: var(--gold);
+    }
+    .stat-label {
+      font-size: 12px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gray);
+      margin-top: 4px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SECTION COMMON */
+    section { padding: 120px 60px; }
+    .section-tag {
+      font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-tag::before { content: ''; width: 40px; height: 1px; background: var(--gold); }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 700; line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* SERVICES */
+    #services { background: var(--dark); }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 2px; margin-top: 60px;
+    }
+    .service-card {
+      background: var(--dark2);
+      padding: 50px 40px;
+      position: relative; overflow: hidden;
+      transition: all 0.4s ease;
+      border: 1px solid transparent;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; background: var(--gold);
+      transform: scaleX(0); transition: transform 0.4s ease;
+    }
+    .service-card:hover { background: var(--dark3); border-color: rgba(201,168,76,0.2); }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-icon { font-size: 36px; margin-bottom: 24px; }
+    .service-name {
+      font-family: var(--font-display);
+      font-size: 24px; font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .service-desc { color: var(--gray); font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+    .service-price {
+      font-size: 28px; font-weight: 700; color: var(--gold);
+      font-family: var(--font-display);
+    }
+    .service-price span { font-size: 14px; color: var(--gray); font-family: var(--font-body); font-weight: 300; }
+
+    /* WHATSAPP BOOKING */
+    #booking {
+      background: var(--black);
+      display: flex; gap: 80px; align-items: center;
+    }
+    .booking-content { flex: 1; }
+    .booking-card {
+      flex: 1;
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 50px;
+      position: relative;
+    }
+    .booking-card::before {
+      content: 'AGENDAMENTO';
+      position: absolute; top: -10px; left: 40px;
+      background: var(--gold); color: var(--black);
+      font-size: 10px; letter-spacing: 3px;
+      padding: 4px 16px; font-weight: 500;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gray); margin-bottom: 8px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--white); padding: 14px 16px;
+      font-family: var(--font-body); font-size: 14px;
+      outline: none; transition: border-color 0.3s;
+      appearance: none;
+    }
+    .form-group select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255,255,255,0.2); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .btn-whatsapp {
+      width: 100%; background: #25D366; color: white;
+      border: none; padding: 18px;
+      font-family: var(--font-body); font-size: 14px;
+      font-weight: 500; letter-spacing: 1px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      transition: all 0.3s; margin-top: 8px;
+    }
+    .btn-whatsapp:hover { background: #20BD5B; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(37,211,102,0.3); }
+    .btn-whatsapp svg { width: 20px; height: 20px; fill: white; }
+
+    /* GALLERY */
+    #gallery { background: var(--dark); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 220px);
+      gap: 4px; margin-top: 60px;
+    }
+    .gallery-item {
+      background: var(--dark3);
+      overflow: hidden; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .gallery-item:first-child { grid-column: span 2; grid-row: span 2; }
+    .gallery-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+    }
+    .gallery-placeholder .icon { font-size: 32px; opacity: 0.3; }
+    .gallery-placeholder .text { font-size: 11px; letter-spacing: 2px; color: var(--gray); text-transform: uppercase; }
+    .gallery-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+      display: flex; align-items: flex-end; padding: 20px;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-tag {
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* TEAM */
+    #team { background: var(--black); }
+    .team-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 30px; margin-top: 60px;
+    }
+    .team-card {
+      background: var(--dark2); padding: 40px;
+      text-align: center; position: relative;
+      border: 1px solid rgba(255,255,255,0.05);
+      transition: all 0.4s;
+    }
+    .team-card:hover { border-color: rgba(201,168,76,0.3); transform: translateY(-8px); }
+    .team-avatar {
+      width: 100px; height: 100px;
+      background: var(--dark3); border-radius: 50%;
+      margin: 0 auto 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+      border: 2px solid rgba(201,168,76,0.3);
+    }
+    .team-name { font-family: var(--font-display); font-size: 22px; margin-bottom: 8px; }
+    .team-role { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+    .team-bio { font-size: 13px; line-height: 1.7; color: var(--gray); }
+    .team-stars { color: var(--gold); font-size: 14px; margin-top: 16px; }
+
+    /* REVIEWS */
+    #reviews { background: var(--dark); overflow: hidden; }
+    .reviews-track {
+      display: flex; gap: 30px; margin-top: 60px;
+      animation: scroll 30s linear infinite;
+      width: max-content;
+    }
+    .reviews-track:hover { animation-play-state: paused; }
+    @keyframes scroll { to { transform: translateX(-50%); } }
+    .review-card {
+      background: var(--dark2); padding: 36px;
+      border: 1px solid rgba(255,255,255,0.06);
+      min-width: 340px; flex-shrink: 0;
+    }
+    .review-stars { color: var(--gold); font-size: 14px; margin-bottom: 16px; }
+    .review-text { font-size: 15px; line-height: 1.7; color: var(--white); margin-bottom: 20px; font-style: italic; }
+    .review-author { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); }
+
+    /* WHATSAPP FLOAT */
+    .whatsapp-float {
+      position: fixed; bottom: 30px; right: 30px; z-index: 500;
+      width: 60px; height: 60px;
+      background: #25D366; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+      text-decoration: none;
+      animation: waBounce 2s ease-in-out infinite;
+      transition: transform 0.3s;
+    }
+    .whatsapp-float:hover { transform: scale(1.1); }
+    .whatsapp-float svg { width: 28px; height: 28px; fill: white; }
+    @keyframes waBounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+    .wa-tooltip {
+      position: absolute; right: 70px;
+      background: var(--dark2); color: var(--white);
+      padding: 8px 16px; border-radius: 4px;
+      font-size: 13px; white-space: nowrap;
+      border: 1px solid rgba(201,168,76,0.2);
+      opacity: 0; transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .whatsapp-float:hover .wa-tooltip { opacity: 1; }
+
+    /* FOOTER */
+    footer {
+      background: var(--dark2);
+      border-top: 1px solid rgba(201,168,76,0.15);
+      padding: 80px 60px 40px;
+    }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px; margin-bottom: 60px;
+    }
+    .footer-brand .nav-logo { display: block; margin-bottom: 20px; }
+    .footer-desc { font-size: 14px; line-height: 1.7; color: var(--gray); max-width: 280px; }
+    .footer-title { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-links a { color: var(--gray); text-decoration: none; font-size: 14px; transition: color 0.3s; }
+    .footer-links a:hover { color: var(--white); }
+    .footer-contact { font-size: 14px; color: var(--gray); line-height: 2; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 30px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-copy { font-size: 12px; color: var(--gray); }
+    .footer-social { display: flex; gap: 20px; }
+    .footer-social a { color: var(--gray); text-decoration: none; font-size: 13px; transition: color 0.3s; }
+    .footer-social a:hover { color: var(--gold); }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      nav.scrolled { padding: 14px 24px; }
+      .nav-links { display: none; }
+      section { padding: 80px 24px; }
+      #hero { padding: 0 24px; }
+      .hero-title { font-size: 52px; }
+      .hero-visual { display: none; }
+      .hero-stats { gap: 30px; }
+      .services-grid { grid-template-columns: 1fr; }
+      #booking { flex-direction: column; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .gallery-item:first-child { grid-column: span 2; }
+      .team-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+      .footer-bottom { flex-direction: column; gap: 20px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">BARBER<span style="color:var(--white)">KING</span></a>
+    <ul class="nav-links">
+      <li><a href="#services">Serviços</a></li>
+      <li><a href="#gallery">Galeria</a></li>
+      <li><a href="#team">Equipe</a></li>
+      <li><a href="#reviews">Avaliações</a></li>
+    </ul>
+    <a href="#booking" class="nav-cta">Agendar</a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Barbearia Premium — Desde 2015</div>
+      <h1 class="hero-title">
+        A arte do<br>
+        <span>corte perfeito.</span>
+      </h1>
+      <p class="hero-sub">Mais do que um corte — uma experiência. Nossa equipe de barbeiros especializados cuida de cada detalhe com precisão e estilo.</p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn-primary">Agendar via WhatsApp</a>
+        <a href="#services" class="btn-ghost">Ver serviços</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">2.4k+</div>
+          <div class="stat-label">Clientes atendidos</div>
+        </div>
+        <div>
+          <div class="stat-num">8</div>
+          <div class="stat-label">Anos de experiência</div>
+        </div>
+        <div>
+          <div class="stat-num">4.9★</div>
+          <div class="stat-label">Avaliação média</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-circle"></div>
+      <div class="hero-circle"></div>
+      <div class="hero-circle"></div>
+      <div class="hero-scissors">✂️</div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-tag reveal">Nossos serviços</div>
+    <h2 class="section-title reveal">Tratamentos<br>exclusivos</h2>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon">💈</div>
+        <div class="service-name">Corte Clássico</div>
+        <p class="service-desc">Corte tradicional com acabamento perfeito. Inclui lavagem, hidratação e finalização com produtos premium.</p>
+        <div class="service-price">R$ 45 <span>/ sessão</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🪒</div>
+        <div class="service-name">Barba Completa</div>
+        <p class="service-desc">Modelagem, hidratação e acabamento profissional. Toalha quente, óleo de barba e barbeador de lâmina.</p>
+        <div class="service-price">R$ 35 <span>/ sessão</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">👑</div>
+        <div class="service-name">Combo Premium</div>
+        <p class="service-desc">Corte + barba + sobrancelha. A experiência completa do barbeiro, com bebida de cortesia inclusa.</p>
+        <div class="service-price">R$ 75 <span>/ sessão</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">⚡</div>
+        <div class="service-name">Corte Navalhado</div>
+        <p class="service-desc">Acabamento em navalha para um visual mais definido e elegante. Técnica exclusiva dos nossos barbeiros.</p>
+        <div class="service-price">R$ 55 <span>/ sessão</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🌿</div>
+        <div class="service-name">Tratamento Capilar</div>
+        <p class="service-desc">Hidratação profunda, cauterização e cuidados especiais para cabelos ressecados ou danificados.</p>
+        <div class="service-price">R$ 60 <span>/ sessão</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">✨</div>
+        <div class="service-name">Design de Sobrancelha</div>
+        <p class="service-desc">Modelagem precisa para emoldurar seu rosto. Com cera ou navalha, de acordo com sua preferência.</p>
+        <div class="service-price">R$ 25 <span>/ sessão</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section id="booking">
+    <div class="booking-content reveal">
+      <div class="section-tag">Agendamento</div>
+      <h2 class="section-title">Marque seu<br>horário agora</h2>
+      <p style="color:var(--gray);line-height:1.8;margin-bottom:30px;font-size:15px;">
+        Preencha o formulário ao lado e nossa IA vai confirmar seu agendamento direto no WhatsApp em segundos. Sem espera, sem complicação.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;gap:16px;align-items:center;">
+          <span style="color:var(--gold);font-size:20px;">⏰</span>
+          <span style="color:var(--gray);font-size:14px;">Atendimento de segunda a sábado, 9h às 20h</span>
+        </div>
+        <div style="display:flex;gap:16px;align-items:center;">
+          <span style="color:var(--gold);font-size:20px;">📍</span>
+          <span style="color:var(--gray);font-size:14px;">Rua das Flores, 123 — Centro, Serra - ES</span>
+        </div>
+        <div style="display:flex;gap:16px;align-items:center;">
+          <span style="color:var(--gold);font-size:20px;">🤖</span>
+          <span style="color:var(--gray);font-size:14px;">IA disponível 24h para responder dúvidas</span>
+        </div>
+      </div>
+    </div>
+    <div class="booking-card reveal">
+      <div class="form-group">
+        <label>Seu nome</label>
+        <input type="text" id="f-nome" placeholder="João Silva">
+      </div>
+      <div class="form-group">
+        <label>WhatsApp</label>
+        <input type="tel" id="f-tel" placeholder="(27) 99999-9999">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Serviço</label>
+          <select id="f-servico">
+            <option value="">Selecione...</option>
+            <option>Corte Clássico — R$ 45</option>
+            <option>Barba Completa — R$ 35</option>
+            <option>Combo Premium — R$ 75</option>
+            <option>Corte Navalhado — R$ 55</option>
+            <option>Tratamento Capilar — R$ 60</option>
+            <option>Design de Sobrancelha — R$ 25</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Barbeiro</label>
+          <select id="f-barbeiro">
+            <option value="">Qualquer um</option>
+            <option>Marcos</option>
+            <option>Rafael</option>
+            <option>Diego</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data preferida</label>
+          <input type="date" id="f-data">
+        </div>
+        <div class="form-group">
+          <label>Horário</label>
+          <select id="f-hora">
+            <option>09:00</option><option>09:30</option><option>10:00</option>
+            <option>10:30</option><option>11:00</option><option>11:30</option>
+            <option>13:00</option><option>13:30</option><option>14:00</option>
+            <option>14:30</option><option>15:00</option><option>15:30</option>
+            <option>16:00</option><option>16:30</option><option>17:00</option>
+            <option>17:30</option><option>18:00</option><option>19:00</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-whatsapp" onclick="agendarWhatsApp()">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Agendar via WhatsApp
+      </button>
+      <p style="font-size:11px;color:var(--gray);text-align:center;margin-top:12px;letter-spacing:1px;">
+        Você será redirecionado para o WhatsApp com os dados preenchidos
+      </p>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div class="section-tag reveal">Nosso trabalho</div>
+    <h2 class="section-title reveal">Galeria de<br>cortes</h2>
+    <div class="gallery-grid">
+      <div class="gallery-item">
+        <div class="gallery-placeholder" style="background:linear-gradient(135deg,#1a1a1a,#2a2a1a)">
+          <div class="icon">✂️</div>
+          <div class="text">Adicione sua foto aqui</div>
+        </div>
+        <div class="gallery-overlay"><span class="gallery-tag">Corte em degradê</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder" style="background:linear-gradient(135deg,#1a1a1a,#1a2a1a)">
+          <div class="icon">🪒</div><div class="text">Foto do trabalho</div>
+        </div>
+        <div class="gallery-overlay"><span class="gallery-tag">Barba modelada</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder" style="background:linear-gradient(135deg,#1a1a2a,#1a1a1a)">
+          <div class="icon">💈</div><div class="text">Foto do trabalho</div>
+        </div>
+        <div class="gallery-overlay"><span class="gallery-tag">Corte navalhado</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder" style="background:linear-gradient(135deg,#2a1a1a,#1a1a1a)">
+          <div class="icon">👑</div><div class="text">Foto do trabalho</div>
+        </div>
+        <div class="gallery-overlay"><span class="gallery-tag">Combo premium</span></div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-placeholder" style="background:linear-gradient(135deg,#1a2a2a,#1a1a1a)">
+          <div class="icon">✨</div><div class="text">Foto do trabalho</div>
+        </div>
+        <div class="gallery-overlay"><span class="gallery-tag">Sobrancelha</span></div>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:30px;font-size:12px;color:var(--gray);letter-spacing:2px;">
+      SUBSTITUA OS PLACEHOLDERS PELAS FOTOS REAIS DA SUA BARBEARIA
+    </p>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team">
+    <div class="section-tag reveal">Nossa equipe</div>
+    <h2 class="section-title reveal">Os melhores<br>profissionais</h2>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-avatar">👨‍🦱</div>
+        <div class="team-name">Marcos Oliveira</div>
+        <div class="team-role">Barbeiro Sênior</div>
+        <p class="team-bio">8 anos de experiência em cortes modernos e clássicos. Especialista em degradê e navalhado.</p>
+        <div class="team-stars">★★★★★</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-avatar">👨‍🦰</div>
+        <div class="team-name">Rafael Santos</div>
+        <div class="team-role">Especialista em Barba</div>
+        <p class="team-bio">Mestre em barbearia com foco em barba e bigode. Formado pela Escola Brasileira de Barbearia.</p>
+        <div class="team-stars">★★★★★</div>
+      </div>
+      <div class="team-card reveal">
+        <div class="team-avatar">👨</div>
+        <div class="team-name">Diego Costa</div>
+        <div class="team-role">Barbeiro & Colorista</div>
+        <p class="team-bio">Especialista em tratamentos capilares e coloração masculina. 5 anos de experiência no mercado premium.</p>
+        <div class="team-stars">★★★★★</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews">
+    <div class="section-tag reveal">Avaliações</div>
+    <h2 class="section-title reveal">O que nossos<br>clientes dizem</h2>
+    <div style="overflow:hidden;margin-top:0">
+      <div class="reviews-track">
+        <!-- Reviews duplicadas para loop infinito -->
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Melhor barbearia que já fui. O Marcos tem uma habilidade incrível com o degradê. Saí completamente diferente!"</p>
+          <div class="review-author">— Pedro Almeida</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"O atendimento pelo WhatsApp é muito prático. Agendei em 2 minutos e fui atendido no horário certinho."</p>
+          <div class="review-author">— Lucas Ferreira</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"O combo premium vale cada centavo. Corte, barba e ainda ganhei uma cervejinha. Ambiente incrível!"</p>
+          <div class="review-author">— André Souza</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Rafael é mestre na barba. Nunca ficou tão bem modelada. Já virei cliente fiel da BarberKing."</p>
+          <div class="review-author">— Carlos Mendes</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Ambiente top, profissionais atenciosos e resultado impecável. Vale a pena demais!"</p>
+          <div class="review-author">— Thiago Nascimento</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"A IA do WhatsApp respondeu minhas dúvidas instantaneamente. Super tecnológico e prático!"</p>
+          <div class="review-author">— Felipe Rocha</div>
+        </div>
+        <!-- Duplicatas para loop -->
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Melhor barbearia que já fui. O Marcos tem uma habilidade incrível com o degradê. Saí completamente diferente!"</p>
+          <div class="review-author">— Pedro Almeida</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"O atendimento pelo WhatsApp é muito prático. Agendei em 2 minutos e fui atendido no horário certinho."</p>
+          <div class="review-author">— Lucas Ferreira</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"O combo premium vale cada centavo. Corte, barba e ainda ganhei uma cervejinha. Ambiente incrível!"</p>
+          <div class="review-author">— André Souza</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Rafael é mestre na barba. Nunca ficou tão bem modelada. Já virei cliente fiel da BarberKing."</p>
+          <div class="review-author">— Carlos Mendes</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Ambiente top, profissionais atenciosos e resultado impecável. Vale a pena demais!"</p>
+          <div class="review-author">— Thiago Nascimento</div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"A IA do WhatsApp respondeu minhas dúvidas instantaneamente. Super tecnológico e prático!"</p>
+          <div class="review-author">— Felipe Rocha</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">BARBER<span style="color:var(--white)">KING</span></a>
+        <p class="footer-desc">Barbearia premium comprometida com a excelência. Cada corte é uma obra de arte, cada cliente é tratado como rei.</p>
+      </div>
+      <div>
+        <div class="footer-title">Menu</div>
+        <ul class="footer-links">
+          <li><a href="#services">Serviços</a></li>
+          <li><a href="#gallery">Galeria</a></li>
+          <li><a href="#team">Equipe</a></li>
+          <li><a href="#reviews">Avaliações</a></li>
+          <li><a href="#booking">Agendar</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Serviços</div>
+        <ul class="footer-links">
+          <li><a href="#">Corte Clássico</a></li>
+          <li><a href="#">Barba Completa</a></li>
+          <li><a href="#">Combo Premium</a></li>
+          <li><a href="#">Corte Navalhado</a></li>
+          <li><a href="#">Tratamento Capilar</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-title">Contato</div>
+        <div class="footer-contact">
+          📍 Rua das Flores, 123<br>
+          Serra - ES, 29160-000<br><br>
+          📞 (27) 99999-9999<br><br>
+          ⏰ Seg–Sáb: 9h–20h
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 BarberKing. Todos os direitos reservados.</div>
+      <div class="footer-social">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">Google Maps</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp Float -->
+  <a href="https://wa.me/5527999999999?text=Olá!%20Vim%20pelo%20site%20e%20gostaria%20de%20informações." class="whatsapp-float" target="_blank">
+    <div class="wa-tooltip">Fale com nossa IA agora</div>
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+    function animRing(){ rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); }
+    animRing();
+    document.querySelectorAll('a,button,.service-card,.team-card').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{ cursor.style.transform='translate(-50%,-50%) scale(2)'; ring.style.transform='translate(-50%,-50%) scale(1.5)'; });
+      el.addEventListener('mouseleave',()=>{ cursor.style.transform='translate(-50%,-50%) scale(1)'; ring.style.transform='translate(-50%,-50%) scale(1)'; });
+    });
+
+    // Nav scroll
+    window.addEventListener('scroll',()=>{
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); } });
+    },{threshold:0.1});
+    reveals.forEach(r=>obs.observe(r));
+
+    // WhatsApp booking
+    function agendarWhatsApp() {
+      const nome = document.getElementById('f-nome').value || 'Cliente';
+      const tel = document.getElementById('f-tel').value;
+      const servico = document.getElementById('f-servico').value || 'não informado';
+      const barbeiro = document.getElementById('f-barbeiro').value || 'qualquer';
+      const data = document.getElementById('f-data').value;
+      const hora = document.getElementById('f-hora').value;
+      const dataFormatada = data ? new Date(data+'T12:00').toLocaleDateString('pt-BR') : 'a combinar';
+      const msg = `Olá! Gostaria de agendar um horário na BarberKing 💈\n\n*Nome:* ${nome}\n*Serviço:* ${servico}\n*Barbeiro:* ${barbeiro}\n*Data:* ${dataFormatada}\n*Horário:* ${hora}\n\nAguardo confirmação!`;
+      window.open(`https://wa.me/5527999999999?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // Set min date to today
+    document.getElementById('f-data').min = new Date().toISOString().split('T')[0];
+  </script>
+</body>
+</html>
